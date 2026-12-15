@@ -29,6 +29,24 @@ object ImageUtil {
         return BitmapFactory.decodeFile(file.path, options)
     }
 
+    /** Comme decodeSampled, mais pour une image fournie par Android (clé USB, galerie…). */
+    fun decodeUriSampled(context: Context, uri: Uri, reqWidth: Int, reqHeight: Int): Bitmap? =
+        try {
+            val resolver = context.contentResolver
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+                null
+            } else {
+                val options = BitmapFactory.Options().apply {
+                    inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, reqWidth, reqHeight)
+                }
+                resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+            }
+        } catch (e: Exception) {
+            null
+        }
+
     /**
      * Copie l'image choisie dans le stockage privé du launcher, redimensionnée
      * et remise à l'endroit (photos de téléphone). Renvoie true si c'est réussi.

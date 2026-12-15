@@ -3,8 +3,12 @@
 Launcher Android léger (aucune bibliothèque externe) qui remplace le menu Dynavin
 par un accueil façon OEM :
 
+- **Fond d'écran** au choix sur tout l'accueil (appui long sur l'heure), avec cartes
+  légèrement transparentes par-dessus.
 - **Grande carte photo** de ton van (appui long dessus pour choisir la photo), avec
   « Bonne route » et « Transporter T6 · 2.0 TDI 150 DSG » (modifiables).
+- **Sélecteur d'images intégré** : affiche directement les photos de la clé USB
+  (badge « USB »). L'image est copiée dans le launcher, la clé peut être retirée ensuite.
 - **Carte « En cours »** : titre, artiste, pochette, barre de progression,
   précédent / lecture-pause / suivant.
 - **Boutons Caméra avant / Caméra arrière**.
@@ -70,8 +74,12 @@ Ensuite, teste : touche MENU de la façade, coupure du contact, redémarrage.
 
 - **Musique** : ⚙ › Affichage de la musique › active « T6 Launcher ». Sans ça,
   la carte « En cours » ne peut pas lire ce qui joue.
-- **Photo** : appui long sur la grande carte › choisis la photo sur la clé USB.
-  Elle est copiée dans le launcher : tu peux retirer la clé ensuite.
+- **Photo du van / fond d'écran** : mets tes photos (JPG ou PNG) sur une clé USB,
+  branche-la, attends quelques secondes, puis :
+  appui long sur la grande carte (photo du van) ou sur l'heure (fond d'écran).
+  La 1re fois, autorise l'accès aux photos. Touche l'image voulue : c'est enregistré.
+  Si la clé n'apparaît pas : bouton « Actualiser », ou « Autre sélecteur ».
+  Pour enlever une image : ⚙ › Retirer.
 - **Raccourcis** : si un bouton n'ouvre pas la bonne appli, appui long dessus › choisis.
 
 ---

@@ -3,7 +3,10 @@
     <string name="app_name">T6 Launcher</string>
     <string name="launcher_settings">Réglages du launcher</string>
     <string name="media_listener_label">T6 Launcher – affichage musique</string>
-    <string name="hero_hint">Appui long ici pour choisir la photo de ton van</string>
+    <string name="hero_hint">Appui long ici pour choisir la photo de ton van\n(appui long sur l\'heure pour le fond d\'écran)</string>
+    <string name="refresh">Actualiser</string>
+    <string name="other_picker">Autre sélecteur</string>
+    <string name="usb">USB</string>
     <string name="all_apps">Toutes les applis</string>
     <string name="back">Retour</string>
     <string name="cam_front_title">Caméra avant</string>

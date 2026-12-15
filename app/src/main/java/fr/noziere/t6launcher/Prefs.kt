@@ -25,10 +25,12 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_FULLSCREEN, true)
         set(value) = sp.edit().putBoolean(KEY_FULLSCREEN, value).apply()
 
-    /** Change à chaque nouvelle photo : sert à savoir s'il faut la recharger. */
-    var heroStamp: Long
-        get() = sp.getLong(KEY_HERO_STAMP, 0L)
-        set(value) = sp.edit().putLong(KEY_HERO_STAMP, value).apply()
+    /** Change à chaque nouvelle image : sert à savoir s'il faut la recharger. */
+    fun imageStamp(target: ImageTarget): Long = sp.getLong(KEY_STAMP_PREFIX + target.key, 0L)
+
+    fun setImageStamp(target: ImageTarget, value: Long) {
+        sp.edit().putLong(KEY_STAMP_PREFIX + target.key, value).apply()
+    }
 
     fun slot(slot: Slot): ComponentName? =
         sp.getString(KEY_SLOT_PREFIX + slot.key, null)?.let { ComponentName.unflattenFromString(it) }
@@ -57,7 +59,7 @@ class Prefs(context: Context) {
         private const val KEY_TITLE = "title"
         private const val KEY_SUBTITLE = "subtitle"
         private const val KEY_FULLSCREEN = "fullscreen"
-        private const val KEY_HERO_STAMP = "hero_stamp"
+        private const val KEY_STAMP_PREFIX = "stamp_"
         private const val KEY_SLOT_PREFIX = "slot_"
 
         val ACCENTS = intArrayOf(

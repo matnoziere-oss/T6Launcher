@@ -8,13 +8,34 @@
     android:layout_height="match_parent"
     android:background="@color/bg">
 
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+    <!-- Fond d'écran (optionnel) + voile sombre pour garder les textes lisibles -->
+    <ImageView
+        android:id="@+id/wallpaper"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+    <View
+        android:id="@+id/wallpaper_scrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#66000000"
+        android:visibility="gone" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Barre du haut : heure + date + réglages du launcher -->
+        <!-- Barre du haut : heure + date + réglages du launcher
+             (appui long = changer le fond d'écran) -->
         <LinearLayout
+            android:id="@+id/top_bar"
             android:layout_width="match_parent"
             android:layout_height="56px"
             android:gravity="center_vertical"
@@ -350,4 +371,5 @@
             android:background="@color/nav_bg"
             android:orientation="horizontal" />
     </LinearLayout>
+    </FrameLayout>
 </fr.noziere.t6launcher.ScaledRoot>

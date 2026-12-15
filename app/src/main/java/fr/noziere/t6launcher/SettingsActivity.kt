@@ -34,32 +34,18 @@ class SettingsActivity : Activity() {
         build()
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == HeroPhoto.REQUEST && resultCode == RESULT_OK) {
-            HeroPhoto.importFrom(this, data?.data) {
-                toast("Photo enregistrée")
-                build()
-            }
-        }
-    }
-
     private fun build() {
         rows.removeAllViews()
 
-        val hasPhoto = HeroPhoto.file(this).exists()
-        row(
-            "Photo du van",
-            if (hasPhoto) "Photo enregistrée · touche pour la changer"
-            else "Aucune photo · touche pour en choisir une (galerie, clé USB…)"
-        ) { HeroPhoto.pick(this) }
-
-        if (hasPhoto) {
-            row("Retirer la photo", "Revenir au fond uni") {
-                HeroPhoto.remove(this)
-                build()
-            }
-        }
+        imageRows(
+            ImageTarget.WALLPAPER,
+            "Image en fond de tout l'écran d'accueil (clé USB, mémoire…). " +
+                "Raccourci : appui long sur l'heure"
+        )
+        imageRows(
+            ImageTarget.HERO,
+            "Grande carte à gauche de l'accueil. Raccourci : appui long sur la carte"
+        )
 
         row("Texte principal", prefs.title) {
             editText("Texte principal", prefs.title) {
@@ -113,6 +99,20 @@ class SettingsActivity : Activity() {
         }
 
         row("Version", versionName(), null)
+    }
+
+    private fun imageRows(target: ImageTarget, description: String) {
+        val has = Images.exists(this, target)
+        row(
+            target.title,
+            if (has) "Image enregistrée · touche pour la changer" else "Aucune image · $description"
+        ) { Images.pick(this, target) }
+        if (has) {
+            row("Retirer : " + target.title.lowercase(), "Revenir à l'affichage sans image") {
+                Images.remove(this, target)
+                build()
+            }
+        }
     }
 
     private fun row(title: String, summary: String, onClick: (() -> Unit)?): View {

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="214px"
+    android:background="@drawable/ripple_card"
+    android:orientation="vertical"
+    android:padding="6px">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="160px">
+
+        <ImageView
+            android:id="@+id/thumb"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_art"
+            android:scaleType="centerCrop" />
+
+        <TextView
+            android:id="@+id/badge_usb"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|left"
+            android:layout_margin="8px"
+            android:background="@drawable/bg_badge"
+            android:fontFamily="sans-serif-medium"
+            android:paddingLeft="10px"
+            android:paddingTop="3px"
+            android:paddingRight="10px"
+            android:paddingBottom="3px"
+            android:text="@string/usb"
+            android:textColor="@color/bg"
+            android:textSize="13px"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8px"
+        android:ellipsize="middle"
+        android:singleLine="true"
+        android:textColor="@color/text_dim"
+        android:textSize="15px" />
+</LinearLayout>

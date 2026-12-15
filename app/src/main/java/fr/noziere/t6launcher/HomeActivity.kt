@@ -13,10 +13,12 @@ import android.widget.TextView
 import android.widget.Toast
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 
 /**
  * Écran d'accueil façon constructeur :
- *  - grande carte avec la photo du van (appui long = changer la photo)
+ *  - fond d'écran au choix (appui long sur l'heure)
+ *  - grande carte avec la photo du van (appui long dessus pour la changer)
  *  - carte « En cours » (musique) + boutons caméras avant / arrière
  *  - barre du bas : Accueil, Média, Navigation, CarPlay, Téléphone, Radio, Applis, Réglages
  * Appui long sur n'importe quel raccourci = choisir l'appli qu'il ouvre.
@@ -36,33 +38,45 @@ class HomeActivity : Activity() {
 
     private lateinit var prefs: Prefs
     private lateinit var media: MediaPanel
+    private lateinit var hero: View
     private lateinit var heroImage: ImageView
     private lateinit var heroHint: TextView
     private lateinit var heroTitle: TextView
     private lateinit var heroSubtitle: TextView
+    private lateinit var wallpaper: ImageView
+    private lateinit var wallpaperScrim: View
+    private lateinit var navBar: LinearLayout
 
     private val navViews = LinkedHashMap<NavItem, View>()
     private val io: ExecutorService = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
+    private val shownStamps = HashMap<ImageTarget, Long>()
 
     @Volatile
     private var apps: List<AppEntry> = emptyList()
-    private var heroStampShown = Long.MIN_VALUE
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
         setContentView(R.layout.activity_home)
 
+        hero = findViewById(R.id.hero)
         heroImage = findViewById(R.id.hero_image)
         heroHint = findViewById(R.id.hero_hint)
         heroTitle = findViewById(R.id.hero_title)
         heroSubtitle = findViewById(R.id.hero_subtitle)
+        wallpaper = findViewById(R.id.wallpaper)
+        wallpaperScrim = findViewById(R.id.wallpaper_scrim)
+        navBar = findViewById(R.id.nav_bar)
 
-        val hero = findViewById<View>(R.id.hero)
         hero.clipToOutline = true
         hero.setOnLongClickListener {
-            HeroPhoto.pick(this)
+            Images.pick(this, ImageTarget.HERO)
+            true
+        }
+
+        findViewById<View>(R.id.top_bar).setOnLongClickListener {
+            Images.pick(this, ImageTarget.WALLPAPER)
             true
         }
 
@@ -88,7 +102,7 @@ class HomeActivity : Activity() {
         heroTitle.text = prefs.title
         heroSubtitle.text = prefs.subtitle
         applyAccent(prefs.accent)
-        showHero()
+        refreshImages()
         refreshApps()
         media.start()
     }
@@ -113,21 +127,13 @@ class HomeActivity : Activity() {
         // Écran d'accueil : la touche retour ne fait rien.
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == HeroPhoto.REQUEST && resultCode == RESULT_OK) {
-            HeroPhoto.importFrom(this, data?.data) { showHero() }
-        }
-    }
-
     // ---------- Barre du bas ----------
 
     private fun buildNav() {
-        val bar = findViewById<LinearLayout>(R.id.nav_bar)
         val dim = getColor(R.color.text_dim)
         val bright = getColor(R.color.text)
         for (item in NavItem.values()) {
-            val view = layoutInflater.inflate(R.layout.item_nav, bar, false)
+            val view = layoutInflater.inflate(R.layout.item_nav, navBar, false)
             val color = if (item == NavItem.HOME) bright else dim
             view.findViewById<ImageView>(R.id.nav_icon).apply {
                 setImageResource(item.icon)
@@ -145,7 +151,7 @@ class HomeActivity : Activity() {
                     true
                 }
             }
-            bar.addView(view)
+            navBar.addView(view)
             navViews[item] = view
         }
     }
@@ -183,7 +189,7 @@ class HomeActivity : Activity() {
     }
 
     private fun refreshApps() {
-        io.execute {
+        runInBackground {
             val list = Apps.load(applicationContext)
             main.post { apps = list }
         }
@@ -211,31 +217,59 @@ class HomeActivity : Activity() {
         }
     }
 
-    // ---------- Photo du van ----------
+    // ---------- Fond d'écran et photo du van ----------
 
-    private fun showHero() {
-        val stamp = prefs.heroStamp
-        if (stamp == heroStampShown) return
-        heroStampShown = stamp
+    private fun refreshImages() {
+        loadImage(ImageTarget.WALLPAPER, wallpaper)
+        loadImage(ImageTarget.HERO, heroImage)
+        applySurfaceStyle()
+    }
 
-        val file = HeroPhoto.file(this)
+    /** Recharge l'image seulement si elle a changé depuis le dernier affichage. */
+    private fun loadImage(target: ImageTarget, view: ImageView) {
+        val stamp = prefs.imageStamp(target)
+        if (shownStamps[target] == stamp) return
+        shownStamps[target] = stamp
+
+        val file = Images.file(this, target)
         if (!file.exists()) {
-            heroImage.setImageDrawable(null)
-            heroHint.visibility = View.VISIBLE
+            view.setImageDrawable(null)
             return
         }
-        heroHint.visibility = View.GONE
-        io.execute {
+        runInBackground {
             val bitmap = ImageUtil.decodeSampled(file, 1280, 720)
             main.post {
-                if (isDestroyed) return@post
-                if (bitmap != null) {
-                    heroImage.setImageBitmap(bitmap)
-                } else {
-                    heroImage.setImageDrawable(null)
-                    heroHint.visibility = View.VISIBLE
-                }
+                if (!isDestroyed) view.setImageBitmap(bitmap)
             }
+        }
+    }
+
+    /**
+     * Avec un fond d'écran, les cartes deviennent légèrement transparentes.
+     * Sans photo du van, la grande carte s'efface pour laisser voir le fond.
+     */
+    private fun applySurfaceStyle() {
+        val hasWallpaper = Images.exists(this, ImageTarget.WALLPAPER)
+        val hasHero = Images.exists(this, ImageTarget.HERO)
+
+        wallpaper.visibility = if (hasWallpaper) View.VISIBLE else View.GONE
+        wallpaperScrim.visibility = if (hasWallpaper) View.VISIBLE else View.GONE
+        heroImage.visibility = if (hasHero) View.VISIBLE else View.GONE
+        heroHint.visibility = if (hasHero || hasWallpaper) View.GONE else View.VISIBLE
+
+        val cardAlpha = if (hasWallpaper) 205 else 255
+        for (id in intArrayOf(R.id.media_card, R.id.cam_front, R.id.cam_rear)) {
+            findViewById<View>(id).background?.mutate()?.alpha = cardAlpha
+        }
+        hero.background?.mutate()?.alpha = if (hasWallpaper && !hasHero) 0 else 255
+        navBar.setBackgroundColor(if (hasWallpaper) 0xD90F141A.toInt() else getColor(R.color.nav_bg))
+    }
+
+    private fun runInBackground(task: () -> Unit) {
+        try {
+            io.execute { task() }
+        } catch (e: RejectedExecutionException) {
+            // écran en cours de fermeture
         }
     }
 }
