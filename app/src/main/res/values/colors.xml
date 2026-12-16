@@ -10,4 +10,7 @@
     <color name="text_dim">#FF9AA6B2</color>
     <color name="text_soft">#FFC9D1DA</color>
     <color name="accent_default">#FF4DA3FF</color>
+    <color name="glass_dim">#B8FFFFFF</color>
+    <color name="glass_soft">#D9FFFFFF</color>
+    <color name="text_shadow">#99000000</color>
 </resources>

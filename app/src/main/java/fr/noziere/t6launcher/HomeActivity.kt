@@ -6,7 +6,9 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.Gravity
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -16,11 +18,11 @@ import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 
 /**
- * Écran d'accueil façon constructeur :
- *  - fond d'écran au choix (appui long sur l'heure)
- *  - grande carte avec la photo du van (appui long dessus pour la changer)
- *  - carte « En cours » (musique) + boutons caméras avant / arrière
- *  - barre du bas : Accueil, Média, Navigation, CarPlay, Téléphone, Radio, Applis, Réglages
+ * Écran d'accueil « verre liquide » :
+ *  - photo de fond plein écran (appui long sur la photo ou sur l'heure pour la changer)
+ *  - colonne en verre : musique en cours + caméras avant / arrière (à gauche ou à droite)
+ *  - « Bonne route » du côté libre
+ *  - dock en verre : Accueil, Média, Navigation, CarPlay, Téléphone, Radio, Applis, Réglages
  * Appui long sur n'importe quel raccourci = choisir l'appli qu'il ouvre.
  */
 class HomeActivity : Activity() {
@@ -38,19 +40,26 @@ class HomeActivity : Activity() {
 
     private lateinit var prefs: Prefs
     private lateinit var media: MediaPanel
-    private lateinit var hero: View
-    private lateinit var heroImage: ImageView
-    private lateinit var heroHint: TextView
+    private lateinit var content: View
+    private lateinit var wallpaper: ImageView
+    private lateinit var scrimTop: View
+    private lateinit var scrimBottom: View
+    private lateinit var hint: TextView
+    private lateinit var column: View
+    private lateinit var titleBlock: LinearLayout
     private lateinit var heroTitle: TextView
     private lateinit var heroSubtitle: TextView
-    private lateinit var wallpaper: ImageView
-    private lateinit var wallpaperScrim: View
-    private lateinit var navBar: LinearLayout
+    private lateinit var navBar: GlassLayout
 
+    private val backdrop = Backdrop()
+    private val glassViews = ArrayList<GlassLayout>()
     private val navViews = LinkedHashMap<NavItem, View>()
     private val io: ExecutorService = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
-    private val shownStamps = HashMap<ImageTarget, Long>()
+
+    private var backgroundStamp = Long.MIN_VALUE
+    private var backgroundWidth = 0
+    private var backgroundHeight = 0
 
     @Volatile
     private var apps: List<AppEntry> = emptyList()
@@ -58,27 +67,34 @@ class HomeActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
+        Images.migrate(this)
         setContentView(R.layout.activity_home)
 
-        hero = findViewById(R.id.hero)
-        heroImage = findViewById(R.id.hero_image)
-        heroHint = findViewById(R.id.hero_hint)
+        content = findViewById(R.id.home_content)
+        wallpaper = findViewById(R.id.wallpaper)
+        scrimTop = findViewById(R.id.scrim_top)
+        scrimBottom = findViewById(R.id.scrim_bottom)
+        hint = findViewById(R.id.hero_hint)
+        column = findViewById(R.id.column)
+        titleBlock = findViewById(R.id.title_block)
         heroTitle = findViewById(R.id.hero_title)
         heroSubtitle = findViewById(R.id.hero_subtitle)
-        wallpaper = findViewById(R.id.wallpaper)
-        wallpaperScrim = findViewById(R.id.wallpaper_scrim)
         navBar = findViewById(R.id.nav_bar)
 
-        hero.clipToOutline = true
-        hero.setOnLongClickListener {
-            Images.pick(this, ImageTarget.HERO)
-            true
+        for (id in intArrayOf(R.id.media_card, R.id.cam_front, R.id.cam_rear, R.id.nav_bar)) {
+            val glass = findViewById<GlassLayout>(id)
+            glass.backdrop = backdrop
+            glassViews.add(glass)
         }
+        navBar.radius = 26f
 
-        findViewById<View>(R.id.top_bar).setOnLongClickListener {
+        val pickBackground = View.OnLongClickListener {
             Images.pick(this, ImageTarget.WALLPAPER)
             true
         }
+        wallpaper.setOnLongClickListener(pickBackground)
+        hint.setOnLongClickListener(pickBackground)
+        findViewById<View>(R.id.top_bar).setOnLongClickListener(pickBackground)
 
         findViewById<View>(R.id.btn_launcher_settings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
@@ -94,6 +110,12 @@ class HomeActivity : Activity() {
             pickFor(Slot.MEDIA)
             true
         }
+
+        // La photo floutée dépend de la taille réelle de l'écran : on la (re)calcule
+        // dès que cette taille est connue ou change.
+        content.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) refreshBackground()
+        }
     }
 
     override fun onResume() {
@@ -101,8 +123,9 @@ class HomeActivity : Activity() {
         Ui.applyFullscreen(window, prefs.fullscreen)
         heroTitle.text = prefs.title
         heroSubtitle.text = prefs.subtitle
+        applySide(prefs.cardsLeft)
         applyAccent(prefs.accent)
-        refreshImages()
+        refreshBackground()
         refreshApps()
         media.start()
     }
@@ -127,11 +150,27 @@ class HomeActivity : Activity() {
         // Écran d'accueil : la touche retour ne fait rien.
     }
 
+    // ---------- Disposition ----------
+
+    /** Colonne à gauche (le van reste visible à droite) ou à droite. Titre du côté libre. */
+    private fun applySide(cardsLeft: Boolean) {
+        val side = if (cardsLeft) Gravity.LEFT else Gravity.RIGHT
+        val other = if (cardsLeft) Gravity.RIGHT else Gravity.LEFT
+
+        (column.layoutParams as FrameLayout.LayoutParams).gravity = side
+        (titleBlock.layoutParams as FrameLayout.LayoutParams).gravity = Gravity.BOTTOM or other
+        titleBlock.gravity = other
+        heroTitle.gravity = other
+        heroSubtitle.gravity = other
+        column.requestLayout()
+        titleBlock.requestLayout()
+    }
+
     // ---------- Barre du bas ----------
 
     private fun buildNav() {
-        val dim = getColor(R.color.text_dim)
-        val bright = getColor(R.color.text)
+        val dim = getColor(R.color.glass_dim)
+        val bright = 0xFFFFFFFF.toInt()
         for (item in NavItem.values()) {
             val view = layoutInflater.inflate(R.layout.item_nav, navBar, false)
             val color = if (item == NavItem.HOME) bright else dim
@@ -171,7 +210,7 @@ class HomeActivity : Activity() {
         findViewById<ImageView>(R.id.cam_rear_icon).imageTintList = tint
         for ((item, view) in navViews) {
             val indicator = view.findViewById<View>(R.id.nav_indicator)
-            indicator.setBackgroundColor(color)
+            indicator.backgroundTintList = tint
             indicator.visibility = if (item == NavItem.HOME) View.VISIBLE else View.INVISIBLE
         }
         media.setAccent(color)
@@ -217,52 +256,46 @@ class HomeActivity : Activity() {
         }
     }
 
-    // ---------- Fond d'écran et photo du van ----------
+    // ---------- Photo de fond + verre ----------
 
-    private fun refreshImages() {
-        loadImage(ImageTarget.WALLPAPER, wallpaper)
-        loadImage(ImageTarget.HERO, heroImage)
-        applySurfaceStyle()
-    }
+    /** Recharge la photo (et sa version floutée) seulement si elle ou l'écran ont changé. */
+    private fun refreshBackground() {
+        val w = content.width
+        val h = content.height
+        if (w <= 0 || h <= 0) return
+        val stamp = prefs.imageStamp(ImageTarget.WALLPAPER)
+        if (stamp == backgroundStamp && w == backgroundWidth && h == backgroundHeight) return
+        backgroundStamp = stamp
+        backgroundWidth = w
+        backgroundHeight = h
 
-    /** Recharge l'image seulement si elle a changé depuis le dernier affichage. */
-    private fun loadImage(target: ImageTarget, view: ImageView) {
-        val stamp = prefs.imageStamp(target)
-        if (shownStamps[target] == stamp) return
-        shownStamps[target] = stamp
-
-        val file = Images.file(this, target)
+        val file = Images.file(this, ImageTarget.WALLPAPER)
         if (!file.exists()) {
-            view.setImageDrawable(null)
+            showBackground(null)
             return
         }
         runInBackground {
-            val bitmap = ImageUtil.decodeSampled(file, 1280, 720)
+            val result = try {
+                Backdrop.build(file, w, h)
+            } catch (e: Throwable) {
+                null
+            }
             main.post {
-                if (!isDestroyed) view.setImageBitmap(bitmap)
+                if (!isDestroyed) showBackground(result)
             }
         }
     }
 
-    /**
-     * Avec un fond d'écran, les cartes deviennent légèrement transparentes.
-     * Sans photo du van, la grande carte s'efface pour laisser voir le fond.
-     */
-    private fun applySurfaceStyle() {
-        val hasWallpaper = Images.exists(this, ImageTarget.WALLPAPER)
-        val hasHero = Images.exists(this, ImageTarget.HERO)
-
-        wallpaper.visibility = if (hasWallpaper) View.VISIBLE else View.GONE
-        wallpaperScrim.visibility = if (hasWallpaper) View.VISIBLE else View.GONE
-        heroImage.visibility = if (hasHero) View.VISIBLE else View.GONE
-        heroHint.visibility = if (hasHero || hasWallpaper) View.GONE else View.VISIBLE
-
-        val cardAlpha = if (hasWallpaper) 205 else 255
-        for (id in intArrayOf(R.id.media_card, R.id.cam_front, R.id.cam_rear)) {
-            findViewById<View>(id).background?.mutate()?.alpha = cardAlpha
-        }
-        hero.background?.mutate()?.alpha = if (hasWallpaper && !hasHero) 0 else 255
-        navBar.setBackgroundColor(if (hasWallpaper) 0xD90F141A.toInt() else getColor(R.color.nav_bg))
+    private fun showBackground(result: Backdrop.Result?) {
+        val has = result != null
+        wallpaper.setImageBitmap(result?.sharp)
+        wallpaper.visibility = if (has) View.VISIBLE else View.GONE
+        scrimTop.visibility = if (has) View.VISIBLE else View.GONE
+        scrimBottom.visibility = if (has) View.VISIBLE else View.GONE
+        hint.visibility = if (has) View.GONE else View.VISIBLE
+        backdrop.root = if (has) content else null
+        backdrop.blurred = result?.blurred
+        for (glass in glassViews) glass.invalidate()
     }
 
     private fun runInBackground(task: () -> Unit) {

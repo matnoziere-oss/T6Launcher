@@ -50,7 +50,7 @@ class ImagePickerActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val requested = intent.getStringExtra(EXTRA_TARGET)
-        target = ImageTarget.values().firstOrNull { it.name == requested } ?: ImageTarget.HERO
+        target = ImageTarget.values().firstOrNull { it.name == requested } ?: ImageTarget.WALLPAPER
 
         setContentView(R.layout.activity_picker)
         findViewById<TextView>(R.id.picker_title).text = target.title + " : choisis une image"

@@ -5,12 +5,14 @@
     android:layout_weight="1"
     android:background="@drawable/ripple_nav">
 
+    <!-- Petit point de couleur sous l'onglet actif -->
     <View
         android:id="@+id/nav_indicator"
-        android:layout_width="72px"
-        android:layout_height="4px"
+        android:layout_width="6px"
+        android:layout_height="6px"
         android:layout_gravity="top|center_horizontal"
-        android:background="@color/accent_default"
+        android:layout_marginTop="8px"
+        android:background="@drawable/dot"
         android:visibility="invisible" />
 
     <LinearLayout
@@ -21,15 +23,15 @@
 
         <ImageView
             android:id="@+id/nav_icon"
-            android:layout_width="34px"
-            android:layout_height="34px" />
+            android:layout_width="30px"
+            android:layout_height="30px" />
 
         <TextView
             android:id="@+id/nav_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6px"
+            android:layout_marginTop="5px"
             android:singleLine="true"
-            android:textSize="15px" />
+            android:textSize="14px" />
     </LinearLayout>
 </FrameLayout>

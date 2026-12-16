@@ -39,13 +39,18 @@ class SettingsActivity : Activity() {
 
         imageRows(
             ImageTarget.WALLPAPER,
-            "Image en fond de tout l'écran d'accueil (clé USB, mémoire…). " +
-                "Raccourci : appui long sur l'heure"
+            "photo plein écran derrière les cartes en verre (clé USB, mémoire…). " +
+                "Raccourci : appui long sur la photo ou sur l'heure"
         )
-        imageRows(
-            ImageTarget.HERO,
-            "Grande carte à gauche de l'accueil. Raccourci : appui long sur la carte"
-        )
+
+        row(
+            "Côté des cartes",
+            if (prefs.cardsLeft) "À gauche : le van reste visible à droite de la photo · touche pour passer à droite"
+            else "À droite · touche pour passer à gauche"
+        ) {
+            prefs.cardsLeft = !prefs.cardsLeft
+            build()
+        }
 
         row("Texte principal", prefs.title) {
             editText("Texte principal", prefs.title) {

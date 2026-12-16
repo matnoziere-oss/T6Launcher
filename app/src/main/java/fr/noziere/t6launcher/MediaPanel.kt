@@ -122,9 +122,8 @@ class MediaPanel(
     }
 
     fun setAccent(color: Int) {
-        val tint = ColorStateList.valueOf(color)
-        btnPlay.backgroundTintList = tint
-        progress.progressTintList = tint
+        // La barre de progression reste blanche (style verre), seul le bouton lecture prend l'accent.
+        btnPlay.backgroundTintList = ColorStateList.valueOf(color)
     }
 
     private fun pick(list: List<MediaController>?) {

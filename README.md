@@ -3,10 +3,12 @@
 Launcher Android léger (aucune bibliothèque externe) qui remplace le menu Dynavin
 par un accueil façon OEM :
 
-- **Fond d'écran** au choix sur tout l'accueil (appui long sur l'heure), avec cartes
-  légèrement transparentes par-dessus.
-- **Grande carte photo** de ton van (appui long dessus pour choisir la photo), avec
-  « Bonne route » et « Transporter T6 · 2.0 TDI 150 DSG » (modifiables).
+- **Photo de fond plein écran** (appui long sur la photo ou sur l'heure) avec des
+  **cartes en verre dépoli** par-dessus : le flou est calculé une seule fois à partir de
+  la photo (Android 11 ne sait pas flouter en direct), donc aucun ralentissement.
+- **Colonne musique + caméras à gauche ou à droite** (⚙ › Côté des cartes), et
+  « Bonne route / Transporter T6 · 2.0 TDI 150 DSG » (modifiables) du côté libre.
+- **Dock en verre** en bas, avec un point de couleur sous l'onglet actif.
 - **Sélecteur d'images intégré** : affiche directement les photos de la clé USB
   (badge « USB »). L'image est copiée dans le launcher, la clé peut être retirée ensuite.
 - **Carte « En cours »** : titre, artiste, pochette, barre de progression,

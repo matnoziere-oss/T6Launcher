@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Toutes les dimensions sont en "px de maquette" sur une largeur de 1280.
+  Accueil « verre liquide ». Dimensions en "px de maquette" sur une largeur de 1280 :
   ScaledRoot met l'ensemble à l'échelle de l'écran réel.
+  La colonne (musique + caméras) et le titre changent de côté selon le réglage.
 -->
 <fr.noziere.t6launcher.ScaledRoot xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -9,31 +10,36 @@
     android:background="@color/bg">
 
     <FrameLayout
+        android:id="@+id/home_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-    <!-- Fond d'écran (optionnel) + voile sombre pour garder les textes lisibles -->
-    <ImageView
-        android:id="@+id/wallpaper"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scaleType="centerCrop"
-        android:visibility="gone" />
+        <!-- Photo de fond plein écran (appui long = changer) -->
+        <ImageView
+            android:id="@+id/wallpaper"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitXY"
+            android:visibility="gone" />
 
-    <View
-        android:id="@+id/wallpaper_scrim"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#66000000"
-        android:visibility="gone" />
+        <!-- Dégradés pour garder l'heure et le dock lisibles -->
+        <View
+            android:id="@+id/scrim_top"
+            android:layout_width="match_parent"
+            android:layout_height="120px"
+            android:layout_gravity="top"
+            android:background="@drawable/scrim_top"
+            android:visibility="gone" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        <View
+            android:id="@+id/scrim_bottom"
+            android:layout_width="match_parent"
+            android:layout_height="240px"
+            android:layout_gravity="bottom"
+            android:background="@drawable/scrim_bottom"
+            android:visibility="gone" />
 
-        <!-- Barre du haut : heure + date + réglages du launcher
-             (appui long = changer le fond d'écran) -->
+        <!-- Barre du haut : heure, date, réglages du launcher -->
         <LinearLayout
             android:id="@+id/top_bar"
             android:layout_width="match_parent"
@@ -50,19 +56,25 @@
                 android:fontFamily="sans-serif-medium"
                 android:format12Hour="HH:mm"
                 android:format24Hour="HH:mm"
-                android:textColor="@color/text"
+                android:shadowColor="@color/text_shadow"
+                android:shadowDy="1"
+                android:shadowRadius="8"
+                android:textColor="#FFFFFFFF"
                 android:textSize="24px" />
 
             <TextClock
                 android:id="@+id/date"
                 android:layout_width="0px"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="18px"
+                android:layout_marginLeft="16px"
                 android:layout_weight="1"
                 android:format12Hour="EEEE d MMMM"
                 android:format24Hour="EEEE d MMMM"
+                android:shadowColor="@color/text_shadow"
+                android:shadowDy="1"
+                android:shadowRadius="8"
                 android:singleLine="true"
-                android:textColor="@color/text_dim"
+                android:textColor="@color/glass_soft"
                 android:textSize="18px" />
 
             <ImageView
@@ -73,100 +85,46 @@
                 android:contentDescription="@string/launcher_settings"
                 android:padding="12px"
                 android:src="@drawable/ic_tune"
-                android:tint="@color/text_dim" />
+                android:tint="#FFFFFFFF" />
         </LinearLayout>
 
         <!-- Zone centrale -->
-        <LinearLayout
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="0px"
-            android:layout_weight="1"
-            android:orientation="horizontal"
-            android:paddingLeft="16px"
-            android:paddingRight="16px"
-            android:paddingBottom="16px">
+            android:layout_height="match_parent"
+            android:layout_marginLeft="16px"
+            android:layout_marginTop="64px"
+            android:layout_marginRight="16px"
+            android:layout_marginBottom="112px">
 
-            <!-- Grande carte photo -->
-            <FrameLayout
-                android:id="@+id/hero"
-                android:layout_width="0px"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/bg_card"
-                android:foreground="@drawable/ripple_card">
+            <TextView
+                android:id="@+id/hero_hint"
+                android:layout_width="520px"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:lineSpacingExtra="6px"
+                android:text="@string/hero_hint"
+                android:textColor="@color/glass_soft"
+                android:textSize="20px"
+                android:visibility="gone" />
 
-                <ImageView
-                    android:id="@+id/hero_image"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="centerCrop" />
-
-                <TextView
-                    android:id="@+id/hero_hint"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginBottom="70px"
-                    android:gravity="center"
-                    android:text="@string/hero_hint"
-                    android:textColor="@color/text_dim"
-                    android:textSize="20px" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="160px"
-                    android:layout_gravity="bottom"
-                    android:background="@drawable/bg_hero_band"
-                    android:gravity="bottom"
-                    android:orientation="vertical"
-                    android:paddingLeft="30px"
-                    android:paddingRight="30px"
-                    android:paddingBottom="26px">
-
-                    <View
-                        android:id="@+id/hero_accent"
-                        android:layout_width="48px"
-                        android:layout_height="4px"
-                        android:layout_marginBottom="12px"
-                        android:background="@color/accent_default" />
-
-                    <TextView
-                        android:id="@+id/hero_title"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
-                        android:singleLine="true"
-                        android:textColor="@color/text"
-                        android:textSize="34px" />
-
-                    <TextView
-                        android:id="@+id/hero_subtitle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4px"
-                        android:singleLine="true"
-                        android:textColor="@color/text_soft"
-                        android:textSize="18px" />
-                </LinearLayout>
-            </FrameLayout>
-
-            <!-- Colonne de droite -->
+            <!-- Colonne : musique + caméras -->
             <LinearLayout
-                android:layout_width="420px"
+                android:id="@+id/column"
+                android:layout_width="360px"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="16px"
+                android:layout_gravity="left"
                 android:orientation="vertical">
 
-                <!-- Carte musique -->
-                <LinearLayout
+                <fr.noziere.t6launcher.GlassLayout
                     android:id="@+id/media_card"
                     android:layout_width="match_parent"
                     android:layout_height="0px"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_card"
-                    android:foreground="@drawable/ripple_card"
+                    android:foreground="@drawable/ripple_glass"
                     android:orientation="vertical"
-                    android:padding="22px">
+                    android:padding="20px">
 
                     <TextView
                         android:id="@+id/media_source"
@@ -176,27 +134,27 @@
                         android:letterSpacing="0.12"
                         android:singleLine="true"
                         android:text="@string/now_playing"
-                        android:textColor="@color/text_dim"
-                        android:textSize="14px" />
+                        android:textColor="@color/glass_dim"
+                        android:textSize="13px" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16px"
+                        android:layout_marginTop="14px"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <ImageView
                             android:id="@+id/media_art"
-                            android:layout_width="104px"
-                            android:layout_height="104px"
-                            android:background="@drawable/bg_art"
+                            android:layout_width="92px"
+                            android:layout_height="92px"
+                            android:background="@drawable/bg_art_glass"
                             android:scaleType="centerCrop" />
 
                         <LinearLayout
                             android:layout_width="0px"
                             android:layout_height="wrap_content"
-                            android:layout_marginLeft="18px"
+                            android:layout_marginLeft="16px"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -207,18 +165,18 @@
                                 android:ellipsize="end"
                                 android:fontFamily="sans-serif-medium"
                                 android:maxLines="2"
-                                android:textColor="@color/text"
-                                android:textSize="24px" />
+                                android:textColor="#FFFFFFFF"
+                                android:textSize="22px" />
 
                             <TextView
                                 android:id="@+id/media_artist"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6px"
+                                android:layout_marginTop="4px"
                                 android:ellipsize="end"
                                 android:maxLines="2"
-                                android:textColor="@color/text_dim"
-                                android:textSize="18px" />
+                                android:textColor="@color/glass_dim"
+                                android:textSize="16px" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -231,145 +189,183 @@
                         android:id="@+id/media_progress"
                         style="?android:attr/progressBarStyleHorizontal"
                         android:layout_width="match_parent"
-                        android:layout_height="6px"
+                        android:layout_height="5px"
                         android:max="1000"
-                        android:progressDrawable="@drawable/progress_track" />
+                        android:progressDrawable="@drawable/progress_track_glass" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16px"
+                        android:layout_marginTop="14px"
                         android:gravity="center"
                         android:orientation="horizontal">
 
                         <ImageView
                             android:id="@+id/media_prev"
-                            android:layout_width="64px"
-                            android:layout_height="64px"
+                            android:layout_width="56px"
+                            android:layout_height="56px"
                             android:background="@drawable/bg_icon_button"
-                            android:padding="14px"
+                            android:padding="12px"
                             android:src="@drawable/ic_prev"
-                            android:tint="@color/text" />
+                            android:tint="#FFFFFFFF" />
 
                         <ImageView
                             android:id="@+id/media_play"
-                            android:layout_width="76px"
-                            android:layout_height="76px"
-                            android:layout_marginLeft="32px"
-                            android:layout_marginRight="32px"
+                            android:layout_width="68px"
+                            android:layout_height="68px"
+                            android:layout_marginLeft="28px"
+                            android:layout_marginRight="28px"
                             android:background="@drawable/bg_round"
-                            android:padding="18px"
+                            android:padding="17px"
                             android:src="@drawable/ic_play"
                             android:tint="@color/bg" />
 
                         <ImageView
                             android:id="@+id/media_next"
-                            android:layout_width="64px"
-                            android:layout_height="64px"
+                            android:layout_width="56px"
+                            android:layout_height="56px"
                             android:background="@drawable/bg_icon_button"
-                            android:padding="14px"
+                            android:padding="12px"
                             android:src="@drawable/ic_next"
-                            android:tint="@color/text" />
+                            android:tint="#FFFFFFFF" />
                     </LinearLayout>
-                </LinearLayout>
+                </fr.noziere.t6launcher.GlassLayout>
 
-                <!-- Boutons caméras -->
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="150px"
-                    android:layout_marginTop="16px"
+                    android:layout_height="124px"
+                    android:layout_marginTop="14px"
                     android:orientation="horizontal">
 
-                    <LinearLayout
+                    <fr.noziere.t6launcher.GlassLayout
                         android:id="@+id/cam_front"
                         android:layout_width="0px"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
-                        android:foreground="@drawable/ripple_card"
+                        android:foreground="@drawable/ripple_glass"
                         android:gravity="center_vertical"
                         android:orientation="vertical"
-                        android:paddingLeft="22px"
-                        android:paddingRight="16px">
+                        android:paddingLeft="18px"
+                        android:paddingRight="14px">
 
                         <ImageView
                             android:id="@+id/cam_front_icon"
-                            android:layout_width="40px"
-                            android:layout_height="40px"
+                            android:layout_width="32px"
+                            android:layout_height="32px"
                             android:src="@drawable/ic_videocam" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12px"
+                            android:layout_marginTop="8px"
                             android:fontFamily="sans-serif-medium"
                             android:singleLine="true"
                             android:text="@string/cam_front_title"
-                            android:textColor="@color/text"
-                            android:textSize="20px" />
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="17px" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:singleLine="true"
                             android:text="@string/cam_front_sub"
-                            android:textColor="@color/text_dim"
-                            android:textSize="15px" />
-                    </LinearLayout>
+                            android:textColor="@color/glass_dim"
+                            android:textSize="13px" />
+                    </fr.noziere.t6launcher.GlassLayout>
 
-                    <LinearLayout
+                    <fr.noziere.t6launcher.GlassLayout
                         android:id="@+id/cam_rear"
                         android:layout_width="0px"
                         android:layout_height="match_parent"
-                        android:layout_marginLeft="16px"
+                        android:layout_marginLeft="14px"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_card"
-                        android:foreground="@drawable/ripple_card"
+                        android:foreground="@drawable/ripple_glass"
                         android:gravity="center_vertical"
                         android:orientation="vertical"
-                        android:paddingLeft="22px"
-                        android:paddingRight="16px">
+                        android:paddingLeft="18px"
+                        android:paddingRight="14px">
 
                         <ImageView
                             android:id="@+id/cam_rear_icon"
-                            android:layout_width="40px"
-                            android:layout_height="40px"
+                            android:layout_width="32px"
+                            android:layout_height="32px"
                             android:src="@drawable/ic_videocam" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12px"
+                            android:layout_marginTop="8px"
                             android:fontFamily="sans-serif-medium"
                             android:singleLine="true"
                             android:text="@string/cam_rear_title"
-                            android:textColor="@color/text"
-                            android:textSize="20px" />
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="17px" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:singleLine="true"
                             android:text="@string/cam_rear_sub"
-                            android:textColor="@color/text_dim"
-                            android:textSize="15px" />
-                    </LinearLayout>
+                            android:textColor="@color/glass_dim"
+                            android:textSize="13px" />
+                    </fr.noziere.t6launcher.GlassLayout>
                 </LinearLayout>
             </LinearLayout>
-        </LinearLayout>
 
-        <!-- Barre de navigation du bas (remplie dans HomeActivity) -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1px"
-            android:background="@color/divider" />
+            <!-- « Bonne route », du côté libre -->
+            <LinearLayout
+                android:id="@+id/title_block"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|right"
+                android:layout_marginLeft="24px"
+                android:layout_marginRight="24px"
+                android:layout_marginBottom="6px"
+                android:gravity="right"
+                android:orientation="vertical">
 
-        <LinearLayout
+                <View
+                    android:id="@+id/hero_accent"
+                    android:layout_width="44px"
+                    android:layout_height="4px"
+                    android:layout_marginBottom="10px"
+                    android:background="@color/accent_default" />
+
+                <TextView
+                    android:id="@+id/hero_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:shadowColor="@color/text_shadow"
+                    android:shadowDy="2"
+                    android:shadowRadius="12"
+                    android:singleLine="true"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="32px" />
+
+                <TextView
+                    android:id="@+id/hero_subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3px"
+                    android:shadowColor="@color/text_shadow"
+                    android:shadowDy="2"
+                    android:shadowRadius="12"
+                    android:singleLine="true"
+                    android:textColor="@color/glass_soft"
+                    android:textSize="17px" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Dock en verre (rempli dans HomeActivity) -->
+        <fr.noziere.t6launcher.GlassLayout
             android:id="@+id/nav_bar"
             android:layout_width="match_parent"
-            android:layout_height="84px"
-            android:background="@color/nav_bg"
+            android:layout_height="82px"
+            android:layout_gravity="bottom"
+            android:layout_marginLeft="16px"
+            android:layout_marginRight="16px"
+            android:layout_marginBottom="14px"
             android:orientation="horizontal" />
-    </LinearLayout>
     </FrameLayout>
 </fr.noziere.t6launcher.ScaledRoot>
